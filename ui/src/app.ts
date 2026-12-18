@@ -1,4 +1,4 @@
-// Craft Status UI: the window's chrome and tabs. Downloads renders the snapshot pushed
+// Snipe Status UI: the window's chrome and tabs. Downloads renders the snapshot pushed
 // by the Rust status poller; the PR tab, with its issue lists, is pr-app.ts. main.ts picks
 // the Tauri API, or a browser stand-in, and calls `start`.
 
@@ -458,8 +458,8 @@ export function start(api: Api, prRoute?: Route): () => void {
     else if (mod && e.key === '2') { e.preventDefault(); setView('prs'); }
   });
 
-  api.listen<Snapshot>('craft:snapshot', (s) => { state.snap = s; render(); });
-  api.listen<Meta>('craft:meta', applyMeta);
+  api.listen<Snapshot>('snipe:snapshot', (s) => { state.snap = s; render(); });
+  api.listen<Meta>('snipe:meta', applyMeta);
   // Relative times and staleness change with the clock alone.
   const clockTimer = setInterval(render, 15_000);
 

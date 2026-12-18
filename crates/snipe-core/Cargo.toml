@@ -1,6 +1,6 @@
 [package]
-name = "craft-core"
-description = "Model, urgency scoring, config and cache for Craft Status"
+name = "snipe-core"
+description = "Model, urgency scoring, config and cache for Snipe Status"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

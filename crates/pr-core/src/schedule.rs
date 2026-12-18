@@ -404,7 +404,7 @@ mod tests {
     }
 
     #[test]
-    fn news_from_craft_status_brings_a_relist_forward() {
+    fn news_from_snipe_status_brings_a_relist_forward() {
         let mut w = World::new(&["o/a"]);
         let then = now() - Duration::minutes(10);
         w.repo("o/a").list_at = Some(then);

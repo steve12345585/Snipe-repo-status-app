@@ -21,4 +21,4 @@ pub use status_facts::StatusFacts;
 pub use store::Store;
 
 /// Shared with the status poller.
-pub use craft_core::{atomic_write, Error, Result};
+pub use snipe_core::{atomic_write, Error, Result};

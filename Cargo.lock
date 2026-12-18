@@ -430,48 +430,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "dirs",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml 1.1.7+spec-1.1.0",
-]
-
-[[package]]
-name = "craft-github"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "craft-core",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "craft-status-app"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "craft-core",
- "craft-github",
- "objc2",
- "pr-claude",
- "pr-core",
- "pr-github",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-global-shortcut",
-]
-
-[[package]]
 name = "crc32fast"
 version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2486,10 +2444,10 @@ name = "pr-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
- "craft-core",
  "dirs",
  "serde",
  "serde_json",
+ "snipe-core",
  "thiserror 2.0.21",
  "toml 1.1.7+spec-1.1.0",
 ]
@@ -2499,11 +2457,11 @@ name = "pr-github"
 version = "0.1.0"
 dependencies = [
  "chrono",
- "craft-core",
- "craft-github",
  "pr-core",
  "reqwest 0.12.28",
  "serde_json",
+ "snipe-core",
+ "snipe-github",
 ]
 
 [[package]]
@@ -3235,6 +3193,48 @@ name = "smallvec"
 version = "1.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e"
+
+[[package]]
+name = "snipe-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "dirs",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml 1.1.7+spec-1.1.0",
+]
+
+[[package]]
+name = "snipe-github"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "snipe-core",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "snipe-status-app"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "objc2",
+ "pr-claude",
+ "pr-core",
+ "pr-github",
+ "serde",
+ "serde_json",
+ "snipe-core",
+ "snipe-github",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-global-shortcut",
+]
 
 [[package]]
 name = "socket2"

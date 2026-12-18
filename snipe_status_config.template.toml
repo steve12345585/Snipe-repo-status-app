@@ -1,4 +1,4 @@
-# Craft Status — ~/.craft_status_config.toml
+# Snipe Status — ~/.snipe_status_config.toml
 # The app re-reads this file before every poll; changes apply without a restart
 # (window/tray/shortcut changes apply on the next poll or relaunch).
 
@@ -6,38 +6,38 @@
 # from the app's own list of these repos; any other repo you add shows as "—".
 repos = [
   # Apps
-  "storytold/photocraft",
-  "storytold/lightcraft",
-  "storytold/filmcraft",
-  "storytold/designcraft",
-  "storytold/vectorcraft",
-  "storytold/pdfcraft",
-  "storytold/effectcraft",
-  "storytold/wordcraft",
-  "storytold/deckcraft",
-  "storytold/gridcraft",
-  "storytold/cadcraft",
-  "storytold/soundcraft",
-  "storytold/figcraft",
-  "storytold/texturecraft",
-  "storytold/materialcraft",
-  "storytold/craft-launcher",
-  "storytold/craft-anything",
+  "steve12345585/SnipePhoto",
+  "steve12345585/SnipeLight",
+  "steve12345585/SnipeFilm",
+  "steve12345585/SnipeDesign",
+  "steve12345585/SnipeVector",
+  "steve12345585/SnipePDF",
+  "steve12345585/snipefx",
+  "steve12345585/SnipePad",
+  "steve12345585/SnipeDeck",
+  "steve12345585/SnipeGrid",
+  "steve12345585/snipecad",
+  "steve12345585/Snipesound",
+  "steve12345585/SnipeFig",
+  "steve12345585/SnipeTexture",
+  "steve12345585/SnipeMaterial",
+  "steve12345585/SnipeHub",
+  "steve12345585/snipe-anything",
   "tangency-labs/solidcraft",  # third party
   # Libraries
-  "storytold/craft-libs",
-  "storytold/craft-i18n",
-  "storytold/craft-ai-integrations",
-  "storytold/indd-utils",
+  "steve12345585/snipe-libs",
+  "steve12345585/Snipe-i18n",
+  "steve12345585/snipe-ai-integrations",
+  "steve12345585/snipe-indd-utils",
   # Assets and test data
-  "storytold/craft-fonts",
-  "storytold/photocraft-corpus",
-  "storytold/craft-launcher-assets",
+  "steve12345585/snipe-fonts",
+  "steve12345585/SnipePhoto-corpus",
+  "steve12345585/SnipeHub-assets",
   # CI
-  "storytold/craft-common-actions",
+  "steve12345585/snipe-common-actions",
   # Tooling
-  "storytold/craft-contrib",
-  "storytold/craft-skills",
+  "steve12345585/snipe-contrib",
+  "steve12345585/snipe-skills",
 ]
 
 # How old a repo's data gets before it's refetched (minutes, at least 1).
@@ -48,7 +48,7 @@ poll_minutes = 30.0
 # Data older than this is flagged STALE in the window (never less than poll_minutes).
 stale_minutes = 60.0
 
-# Used only if $CRAFT_STATUS_GITHUB_TOKEN, $GITHUB_TOKEN and $GH_TOKEN are all
+# Used only if $SNIPE_STATUS_GITHUB_TOKEN, $GITHUB_TOKEN and $GH_TOKEN are all
 # unset; leave empty to fall back to `gh auth token`. Never commit a real token:
 # this file lives in your home directory, not in the repository.
 github_token = ""
@@ -80,7 +80,7 @@ prs = "vertical"
 [pr_review]
 # Repos owned by anyone else are third party (solidcraft): they stay on Downloads
 # and their issues still show, but their PRs aren't fetched or reviewed.
-first_party_owners = ["storytold"]
+first_party_owners = ["steve12345585"]
 # First-party repos to leave out of the PR tab, as "owner/name".
 exclude_repos = []
 
@@ -100,7 +100,7 @@ max_points_per_hour = 2500
 # Downloads tab's polling pauses, so PR review always gives way first.
 budget_floor = 1000
 
-# Authors with more than this many PRs landed across the craft apps are "frequent".
+# Authors with more than this many PRs landed across the Snipe apps are "frequent".
 frequent_over = 30
 # Quality score (0-100) that counts as "high quality".
 high_quality = 75

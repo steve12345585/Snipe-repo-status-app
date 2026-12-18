@@ -185,7 +185,7 @@ test('a poll arriving mid-drag waits for the drop', async () => {
   const h = await setup();
   dragRow(h, 'beta', 1.6 * ROW_HEIGHT, { drop: false });
   assert.deepEqual(h.rows(), ['gamma', 'beta', 'alpha']);
-  h.emit('craft:snapshot', snapshot());
+  h.emit('snipe:snapshot', snapshot());
   assert.ok(h.row('beta').classList.contains('dragging'), 'the dragged row is still in hand');
   assert.deepEqual(h.rows(), ['gamma', 'beta', 'alpha']);
   pointer(h, h.win as unknown as EventTarget, 'pointerup', 1.6 * ROW_HEIGHT);
@@ -203,24 +203,24 @@ test('a cancelled drag restores the previous order', async () => {
 
 test('the Type column names what each repo is, even before its first fetch', async () => {
   const h = await setup({ snap: snapshot([
-    repo('lib', {}, { repo: 'storytold/lib', category: 'library' }),
-    repo('new', null, { repo: 'storytold/new', category: 'ci', fetched_at: null }),
+    repo('lib', {}, { repo: 'steve12345585/lib', category: 'library' }),
+    repo('new', null, { repo: 'steve12345585/new', category: 'ci', fetched_at: null }),
     repo('mine', {}, { repo: 'someone/mine', category: 'other' }),
   ]) });
   const i = COLUMNS.findIndex((c) => c.key === 'category');
   const type = (r: string) => h.doc.querySelector<HTMLTableRowElement>(`tr[data-repo="${r}"]`)!.cells[i]!.textContent;
-  assert.equal(type('storytold/lib'), 'Library');
-  assert.equal(type('storytold/new'), 'CI');
+  assert.equal(type('steve12345585/lib'), 'Library');
+  assert.equal(type('steve12345585/new'), 'CI');
   assert.equal(type('someone/mine'), '—');
 });
 
 test('third-party repos are tagged 3P in the table', async () => {
   const h = await setup({ snap: snapshot([
-    repo('ours', { urgency: 10, urgent: [issue(1, 10, false)] }, { repo: 'storytold/ours' }),
+    repo('ours', { urgency: 10, urgent: [issue(1, 10, false)] }, { repo: 'steve12345585/ours' }),
     repo('theirs', { urgency: 20, urgent: [issue(2, 20, false)] }, { repo: 'tangency-labs/theirs' }),
   ]) });
   const tag = (repo: string) => h.doc.querySelector(`tr[data-repo="${repo}"] .third-party`);
-  assert.equal(tag('storytold/ours'), null);
+  assert.equal(tag('steve12345585/ours'), null);
   assert.equal(tag('tangency-labs/theirs')?.textContent, '3P');
   assert.equal(tag('tangency-labs/theirs')?.getAttribute('title'), 'Third-party app (tangency-labs)');
 });
@@ -309,11 +309,11 @@ test('a row’s refresh button refetches only that repo, and spins while it wait
   assert.deepEqual(h.calls.filter((c) => c.cmd.startsWith('refresh')), [{ cmd: 'refresh_repo', args: { repo: 'o/gamma' } }]);
   assert.ok(button().classList.contains('spinning'), 'spins at once, before the poller answers');
 
-  h.emit('craft:snapshot', { ...snapshot(), fetching: 'o/gamma', requested: ['o/alpha'] });
+  h.emit('snipe:snapshot', { ...snapshot(), fetching: 'o/gamma', requested: ['o/alpha'] });
   assert.ok(button().classList.contains('spinning'));
   assert.ok(h.row('alpha').querySelector('.row-refresh.spinning'), 'queued counts too');
   assert.ok(!h.row('beta').querySelector('.row-refresh.spinning'));
-  h.emit('craft:snapshot', snapshot());
+  h.emit('snipe:snapshot', snapshot());
   assert.ok(!h.doc.querySelector('.row-refresh.spinning'), 'done');
 });
 
@@ -347,21 +347,21 @@ test('status pill, failures banner and budget', async () => {
   assert.equal(h.doc.getElementById('token')!.textContent, '', 'nothing to say before the first poll');
 
   const token = h.doc.getElementById('token')!;
-  h.emit('craft:snapshot', { ...snapshot(), token: { source: '$GITHUB_TOKEN', rejected: false } });
+  h.emit('snipe:snapshot', { ...snapshot(), token: { source: '$GITHUB_TOKEN', rejected: false } });
   assert.equal(token.textContent, 'Token: $GITHUB_TOKEN');
   assert.ok(!token.classList.contains('bad'));
-  h.emit('craft:snapshot', { ...snapshot(), token: { source: 'config', rejected: true }, error: 'GitHub rejected the token from config (401)' });
+  h.emit('snipe:snapshot', { ...snapshot(), token: { source: 'config', rejected: true }, error: 'GitHub rejected the token from config (401)' });
   assert.equal(token.textContent, 'Token rejected (config)');
   assert.ok(token.classList.contains('bad'));
   assert.match(banner.textContent ?? '', /rejected the token from config/);
-  h.emit('craft:snapshot', { ...snapshot(), token: { source: null, rejected: false } });
+  h.emit('snipe:snapshot', { ...snapshot(), token: { source: null, rejected: false } });
   assert.equal(token.textContent, 'No GitHub token');
   assert.ok(token.classList.contains('bad'));
 
-  h.emit('craft:snapshot', { ...snapshot(), refreshing: true });
+  h.emit('snipe:snapshot', { ...snapshot(), refreshing: true });
   assert.equal(h.doc.getElementById('fresh-pill')!.textContent, 'REFRESHING');
   assert.equal(banner.hidden, true);
-  h.emit('craft:snapshot', snapshot());
+  h.emit('snipe:snapshot', snapshot());
   assert.equal(h.doc.getElementById('fresh-pill')!.textContent, 'FRESH');
 });
 
@@ -439,8 +439,8 @@ test('a config problem shows on the PR tab as well', async () => {
 test('the toggles sit beside the tabs, hide repos on Downloads, and are remembered', async () => {
   const fonts = repo('fonts', { urgency: 1, urgent: [issue(7, 30, false)], critical_issues: 2 }, { category: 'assets' });
   const third = { repo: 'tangency-labs/solidcraft', category: 'app' as const, stats: stats({}), fetched_at: NOW };
-  const alpha = { ...repo('alpha', { open_prs: 3 }, { category: 'app' }), repo: 'storytold/alpha' };
-  const h = await setup({ snap: snapshot([alpha, { ...fonts, repo: 'storytold/fonts' }, third]) });
+  const alpha = { ...repo('alpha', { open_prs: 3 }, { category: 'app' }), repo: 'steve12345585/alpha' };
+  const h = await setup({ snap: snapshot([alpha, { ...fonts, repo: 'steve12345585/fonts' }, third]) });
   const toggle = (id: string) => h.doc.querySelector<HTMLElement>(`[data-kind="${id}"]`)!;
   assert.equal(h.doc.getElementById('repo-kinds')!.previousElementSibling!.getAttribute('role'), 'tablist');
   assert.equal(toggle('assets').getAttribute('aria-pressed'), 'true');
@@ -484,11 +484,11 @@ test('the config can turn the Downloads headings vertical, live, and it leaves t
   const h = await setup();
   const th = (label: string) => [...h.doc.querySelectorAll<HTMLElement>('thead tr.cols th')].find((n) => n.textContent === label)!;
   assert.equal(th('Build').classList.contains('vertical'), false, 'level by default');
-  h.emit('craft:meta', { table_headings: { downloads: 'vertical', prs: 'horizontal' } });
+  h.emit('snipe:meta', { table_headings: { downloads: 'vertical', prs: 'horizontal' } });
   assert.ok(th('Build').classList.contains('vertical'));
   assert.ok(th('Build').querySelector('.vertical-label'));
   assert.equal(th('Repo').classList.contains('vertical'), false);
   assert.ok(h.doc.getElementById('table')!.classList.contains('vertical-headings'));
-  h.emit('craft:meta', { table_headings: { downloads: 'horizontal', prs: 'vertical' } });
+  h.emit('snipe:meta', { table_headings: { downloads: 'horizontal', prs: 'vertical' } });
   assert.equal(th('Build').classList.contains('vertical'), false);
 });

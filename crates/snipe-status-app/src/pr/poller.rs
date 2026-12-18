@@ -7,7 +7,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use chrono::{DateTime, Local, Timelike, Utc};
-use craft_core::SharedCache;
+use snipe_core::SharedCache;
 use pr_core::schedule::{budget_exhausted, detail_backlog, next_job, Job, SchedInput};
 use pr_core::store::refresh_groups;
 use pr_core::{

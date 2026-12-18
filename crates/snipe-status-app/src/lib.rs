@@ -1,4 +1,4 @@
-//! Tauri shell: the status poll loop (`craft-core` + `craft-github`), its on-disk
+//! Tauri shell: the status poll loop (`snipe-core` + `snipe-github`), its on-disk
 //! cache, tray icon, global shortcut and window management. The PR tab's commands
 //! and threads are in `pr`.
 //!
@@ -13,9 +13,9 @@ use std::sync::{mpsc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use chrono::{DateTime, Local, Timelike, Utc};
-use craft_core::config::TableHeadings;
-use craft_core::{Cache, Config, Schedule, SharedCache, Snapshot, TokenStatus, WindowState};
-use craft_github::{resolve_token, Error as GhError, GitHub, RawActivity};
+use snipe_core::config::TableHeadings;
+use snipe_core::{Cache, Config, Schedule, SharedCache, Snapshot, TokenStatus, WindowState};
+use snipe_github::{resolve_token, Error as GhError, GitHub, RawActivity};
 use serde::Serialize;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -32,14 +32,14 @@ mod shrink;
 
 const MAIN: &str = "main";
 const TRAY: &str = "main";
-const EV_SNAPSHOT: &str = "craft:snapshot";
-const EV_FOCUS: &str = "craft:focus";
-const EV_META: &str = "craft:meta";
+const EV_SNAPSHOT: &str = "snipe:snapshot";
+const EV_FOCUS: &str = "snipe:focus";
+const EV_META: &str = "snipe:meta";
 /// How often the poll thread wakes to check the clock, the config file and
 /// the tray tooltip. Wall-clock based, so a sleeping laptop polls on wake.
 const TICK: Duration = Duration::from_secs(15);
 /// Repositories are fetched one at a time, this long apart, on top of the
-/// per-request pacing in craft-github: GitHub's secondary rate limits punish
+/// per-request pacing in snipe-github: GitHub's secondary rate limits punish
 /// bursts, so a pass over every repo is spread over minutes.
 const REPO_GAP: i64 = 20;
 /// Wait this long before retrying a repo whose last fetch failed.
@@ -295,7 +295,7 @@ fn fetch_into_snapshot(app: &AppHandle, cfg: &Config, repo: &str) -> Result<(), 
         .map(|d| RawActivity::load(d, repo))
         .unwrap_or_default();
     // The shared cache is optional; without one, fetch into a throwaway ledger.
-    let fallback = SharedCache::at(std::env::temp_dir().join("craft-github-cache"));
+    let fallback = SharedCache::at(std::env::temp_dir().join("snipe-github-cache"));
     let shared = state.shared.as_ref().unwrap_or(&fallback);
     let lease = shared.lease(LEASE_PATIENCE);
     if lease.is_none() {
@@ -526,7 +526,7 @@ fn step(app: &AppHandle, pacing: &mut Pacing) {
 
 fn spawn_poller(app: AppHandle, rx: mpsc::Receiver<Wake>) {
     std::thread::Builder::new()
-        .name("craft-poller".into())
+        .name("snipe-poller".into())
         .spawn(move || {
             let mut pacing = Pacing::default();
             let mut last_manual: Option<DateTime<Utc>> = None;
@@ -656,15 +656,15 @@ fn apply_shortcut(app: &AppHandle, cfg: &Config) {
     }
 }
 
-/// "Craft Status — updated 14:05" or "… — STALE (updated 13:20)".
+/// "Snipe Status — updated 14:05" or "… — STALE (updated 13:20)".
 fn tray_tooltip(snap: &Snapshot, now: DateTime<Utc>) -> String {
     let when = snap
         .oldest_data_at()
         .map(|t| t.with_timezone(&Local).format("%H:%M").to_string());
     match (when, snap.is_stale(now)) {
-        (None, _) => "Craft Status — no data yet".into(),
-        (Some(w), true) => format!("Craft Status — STALE (data from {w})"),
-        (Some(w), false) => format!("Craft Status — updated {w}"),
+        (None, _) => "Snipe Status — no data yet".into(),
+        (Some(w), true) => format!("Snipe Status — STALE (data from {w})"),
+        (Some(w), false) => format!("Snipe Status — updated {w}"),
     }
 }
 
@@ -855,7 +855,7 @@ fn build_tray(app: &tauri::App, cfg: &Config) -> tauri::Result<()> {
         None::<&str>,
     )?;
     let open_cfg = MenuItem::with_id(app, "open_config", "Edit Config…", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit Craft Status", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Snipe Status", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
@@ -885,7 +885,7 @@ fn build_tray(app: &tauri::App, cfg: &Config) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY)
         .icon(icon)
         .icon_as_template(true)
-        .tooltip("Craft Status")
+        .tooltip("Snipe Status")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -926,7 +926,7 @@ fn build_tray(app: &tauri::App, cfg: &Config) -> tauri::Result<()> {
 
 pub fn run() {
     let config = Config::load_or_create().unwrap_or_else(|e| {
-        eprintln!("Could not load ~/.craft_status_config.toml ({e}); using defaults");
+        eprintln!("Could not load ~/.snipe_status_config.toml ({e}); using defaults");
         Config::default()
     });
     let cache = Cache::default_location().ok();
@@ -1037,7 +1037,7 @@ pub fn run() {
             _ => {}
         })
         .build(tauri::generate_context!())
-        .expect("error while running Craft Status")
+        .expect("error while running Snipe Status")
         .run(|app, event| {
             // Destroying the only window asks to exit (code None); a
             // window rebuild must survive that. Quit (code Some) still exits.

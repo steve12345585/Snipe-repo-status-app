@@ -296,7 +296,7 @@ impl PrState {
 pub enum Tier {
     /// Write access, or listed in the repo's contributors/people.toml.
     Core,
-    /// More than `frequent_over` PRs landed across the craft apps.
+    /// More than `frequent_over` PRs landed across the Snipe apps.
     Frequent,
     #[default]
     Regular,

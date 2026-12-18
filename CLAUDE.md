@@ -1,4 +1,4 @@
-# Craft Repo Status App
+# Snipe Repo Status App
 
 ## Rules
 
@@ -18,9 +18,9 @@
   imports to `.js` when emitting. Use only erasable syntax
   (`erasableSyntaxOnly`): no enums, namespaces or parameter properties.
 - `tsconfig.json` type-checks everything, tests included; `tsconfig.build.json`
-  emits the browser code to `ui/build/`. `crates/craft-status-app/build.rs`
+  emits the browser code to `ui/build/`. `crates/snipe-status-app/build.rs`
   runs `npm run build` before Tauri embeds `ui/`.
-- `ui/src/model.ts`'s data types mirror `crates/craft-core/src/model.rs`:
+- `ui/src/model.ts`'s data types mirror `crates/snipe-core/src/model.rs`:
   change both together.
 
 ## Commands
@@ -32,13 +32,13 @@
 
 ## Layout
 
-- `crates/craft-core`, `crates/craft-github`: the status poller's model, config, shared
+- `crates/snipe-core`, `crates/snipe-github`: the status poller's model, config, shared
   cache and GitHub client. The Downloads tab, and the urgency scoring.
 - `crates/pr-core`: PR model, CodeRabbit parser, heuristics (`assess`), overlap
   detection, fetch schedule, disk store and the views the PR tab reads. No network.
 - `crates/pr-github`: PR list, roster, detail and diff fetching.
 - `crates/pr-claude`: the Claude CLI call, prompts, schemas and spending ledger.
-- `crates/craft-status-app`: the Tauri shell. `src/lib.rs` has the status poller,
+- `crates/snipe-status-app`: the Tauri shell. `src/lib.rs` has the status poller,
   window and tray; `src/pr/` the PR tab's commands and two threads.
 - `ui/src/`: `app.ts` is the shell and Downloads (logic in `model.ts`); `pr-app.ts` the PR
   tab, with the issue lists (logic in `pr-model.ts`); `dom.ts` what they share.

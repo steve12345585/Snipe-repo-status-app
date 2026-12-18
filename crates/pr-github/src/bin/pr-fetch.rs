@@ -1,7 +1,7 @@
 //! Debugging: fetch one or more repos into the app's cache, print a table and
 //! write `ui/dev-data.json` for `make preview`.
 //!
-//!     pr-fetch storytold/figcraft [--details N] [--dump ui/dev-data.json]
+//!     pr-fetch steve12345585/SnipeFig [--details N] [--dump ui/dev-data.json]
 //!
 //! With no repo it reads what's already cached and fetches nothing.
 
@@ -89,13 +89,13 @@ fn run(
     dump: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let cfg = Config::load()?;
-    let shared_path = craft_core::Config::path()?;
-    let shared = craft_core::Config::load_from(&shared_path).unwrap_or_default();
+    let shared_path = snipe_core::Config::path()?;
+    let shared = snipe_core::Config::load_from(&shared_path).unwrap_or_default();
     let watched = cfg.watched(&shared.repos);
     let mut store = Store::load(&Store::default_dir()?);
-    let shared_cache = craft_core::SharedCache::default_location()?;
+    let shared_cache = snipe_core::SharedCache::default_location()?;
     store.hydrate(&shared_cache, &watched);
-    let facts = craft_core::Cache::default_location()?
+    let facts = snipe_core::Cache::default_location()?
         .load()
         .map(|snap| StatusFacts::of(&snap))
         .unwrap_or_default();

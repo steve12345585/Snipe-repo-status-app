@@ -1,10 +1,10 @@
-//! `craft-fetch [owner/name …] [--snapshot PATH]` — fetch stats once and print
+//! `snipe-fetch [owner/name …] [--snapshot PATH]` — fetch stats once and print
 //! a table (debugging aid). `--snapshot` also writes a Snapshot JSON the UI
 //! can load in a plain browser (`ui/dev-snapshot.json`).
 
 use chrono::Utc;
-use craft_core::{Cache, Config, LagBasis, RepoEntry, SharedCache, Snapshot, ALL_TIME};
-use craft_github::{resolve_token, Error, GitHub, RawActivity};
+use snipe_core::{Cache, Config, LagBasis, RepoEntry, SharedCache, Snapshot, ALL_TIME};
+use snipe_github::{resolve_token, Error, GitHub, RawActivity};
 
 /// How long to wait for the PR poller to finish talking to GitHub.
 const LEASE_PATIENCE: std::time::Duration = std::time::Duration::from_secs(180);

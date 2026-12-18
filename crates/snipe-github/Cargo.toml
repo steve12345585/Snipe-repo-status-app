@@ -1,12 +1,12 @@
 [package]
-name = "craft-github"
-description = "GitHub GraphQL/REST fetcher that fills craft-core's RepoStats"
+name = "snipe-github"
+description = "GitHub GraphQL/REST fetcher that fills snipe-core's RepoStats"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-craft-core = { path = "../craft-core" }
+snipe-core = { path = "../snipe-core" }
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true

@@ -1072,7 +1072,7 @@ mod tests {
             .as_mut()
             .unwrap()
             .checks
-            .push(check("Git dependencies come from storytold", "FAILURE"));
+            .push(check("Git dependencies come from steve12345585", "FAILURE"));
         let a = run(&p);
         assert_eq!(a.security_flags, 1);
         assert_eq!(a.state, PrState::NeedsWork);

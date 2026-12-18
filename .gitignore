@@ -9,6 +9,6 @@ ui/dev-data.json
 ui/build/
 
 # Local configs that may hold a GitHub token
-craft_status_config.toml
-.craft_status_config.toml
+snipe_status_config.toml
+.snipe_status_config.toml
 /plan/

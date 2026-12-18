@@ -285,20 +285,20 @@ test('the Type column sorts by its words, repos without a type last', () => {
 });
 
 test('repos outside our org are third party', () => {
-  assert.equal(isThirdParty('storytold/photocraft'), false);
-  assert.equal(isThirdParty('Storytold/photocraft'), false, 'owners ignore case');
+  assert.equal(isThirdParty('steve12345585/SnipePhoto'), false);
+  assert.equal(isThirdParty('steve12345585/SnipePhoto'), false, 'owners ignore case');
   assert.equal(isThirdParty('tangency-labs/solidcraft'), true);
 });
 
 test('the toggles hide a repo by any kind it is', () => {
-  assert.equal(isRepoHidden('storytold/fonts', 'assets', []), false);
-  assert.equal(isRepoHidden('storytold/fonts', 'assets', ['assets']), true);
-  assert.equal(isRepoHidden('storytold/fonts', 'assets', ['ci']), false);
+  assert.equal(isRepoHidden('steve12345585/fonts', 'assets', []), false);
+  assert.equal(isRepoHidden('steve12345585/fonts', 'assets', ['assets']), true);
+  assert.equal(isRepoHidden('steve12345585/fonts', 'assets', ['ci']), false);
   assert.equal(isRepoHidden('tangency-labs/solidcraft', 'app', ['third_party']), true, 'third party');
   assert.equal(isRepoHidden('tangency-labs/solidcraft', 'app', ['app']), true, 'and an app');
   assert.equal(isRepoHidden('someone/mine', 'other', ['third_party']), true, 'not ours, so third party');
   assert.equal(isRepoHidden('someone/mine', 'other', ['app', 'library', 'assets', 'ci', 'tooling']), false);
-  assert.equal(isRepoHidden('storytold/mine', 'other', ['app', 'library', 'assets', 'ci', 'tooling', 'third_party']), false, 'no toggle covers it');
+  assert.equal(isRepoHidden('steve12345585/mine', 'other', ['app', 'library', 'assets', 'ci', 'tooling', 'third_party']), false, 'no toggle covers it');
 });
 
 test('toggling a kind flips it', () => {

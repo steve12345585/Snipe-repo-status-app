@@ -1,5 +1,5 @@
 // The PR tab's pure logic and data types. The types mirror crates/pr-core/src/views.rs
-// and crates/craft-status-app/src/pr/poller.rs: change both together.
+// and crates/snipe-status-app/src/pr/poller.rs: change both together.
 
 import { CATEGORY_LABEL } from './model.ts';
 import type { RepoCategory, UrgentIssue } from './model.ts';
@@ -452,7 +452,7 @@ export const PR_COLUMNS: Column<PrRow>[] = [
   { key: 'focus', label: 'Status', title: 'Best first: Landable, Promising, Reviewable, CI not run, Checking, Not inspected, Conflicted, Needs work, Draft', value: (r) => r.focus },
   { key: 'title', label: 'Pull request', text: true, value: (r) => r.title.toLowerCase() },
   { key: 'author', label: 'Author', text: true, value: (r) => r.author.toLowerCase() },
-  { key: 'landed_total', label: 'Landed', title: 'PRs this author has landed across the craft apps', value: (r) => r.landed_total },
+  { key: 'landed_total', label: 'Landed', title: 'PRs this author has landed across the Snipe apps', value: (r) => r.landed_total },
   { key: 'approved_by', label: 'Approved by', text: true, title: 'Whose latest review is an approval', value: (r) => r.approved_by.join(', ').toLowerCase() || null },
   { key: 'related', label: 'Possibly related', title: 'Other PRs this may be related to. Click a number to jump to it, ⌘-click to open it.', value: (r) => r.related.length || null },
   { key: 'ease', label: 'Ease', title: 'Sorted easiest first', value: (r) => EASE_ORDER[r.ease] },

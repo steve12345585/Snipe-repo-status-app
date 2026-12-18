@@ -146,7 +146,7 @@ async function setup(overview?: Partial<Overview>, route: Route = { view: 'apps'
   return {
     win, doc, calls,
     emit: (e) => listeners.get(e)?.(),
-    emitMeta: (m) => listeners.get('craft:meta')?.(m),
+    emitMeta: (m) => listeners.get('snipe:meta')?.(m),
     $: (s) => doc.querySelector(s),
     $$: (s) => [...doc.querySelectorAll<HTMLElement>(s)],
     key: (key, opts = {}) => { doc.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, ...opts }) as unknown as Event); },

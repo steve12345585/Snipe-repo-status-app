@@ -1,5 +1,5 @@
 //! The cache the status and PR pollers share, in
-//! `~/Library/Caches/craft-github-cache/`, so the two can run side by side on one
+//! `~/Library/Caches/snipe-github-cache/`, so the two can run side by side on one
 //! GitHub account without fetching the same things or overwriting each other:
 //!
 //! - `prs/<owner>@<name>.json` ([`PrLedger`]): every PR either poller has seen, kept
@@ -143,7 +143,7 @@ impl PrLedger {
     }
 }
 
-/// A ledger bootstrapped from a Craft Status `raw/<repo>.json` written before PRs
+/// A ledger bootstrapped from a Snipe Status `raw/<repo>.json` written before PRs
 /// moved here: what it held about the last week's PRs, so the first walk only has
 /// to fetch what's new since. It has no authors, and no state for unmerged PRs;
 /// walks and the backfill fill those in. `None` unless the file has what's needed.
@@ -212,12 +212,12 @@ pub struct SharedCache {
 }
 
 impl SharedCache {
-    /// `~/Library/Caches/craft-github-cache/` (or the platform equivalent).
+    /// `~/Library/Caches/snipe-github-cache/` (or the platform equivalent).
     pub fn default_location() -> Result<SharedCache> {
         let dir = dirs::cache_dir()
             .or_else(|| dirs::home_dir().map(|h| h.join(".cache")))
             .ok_or(Error::NoHome)?;
-        Ok(SharedCache::at(dir.join("craft-github-cache")))
+        Ok(SharedCache::at(dir.join("snipe-github-cache")))
     }
 
     pub fn at(dir: PathBuf) -> SharedCache {
@@ -343,7 +343,7 @@ mod tests {
     }
 
     fn cache(name: &str) -> SharedCache {
-        let dir = std::env::temp_dir().join(format!("craft-shared-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipe-shared-{name}-{}", std::process::id()));
         std::fs::remove_dir_all(&dir).ok();
         SharedCache::at(dir)
     }
@@ -414,7 +414,7 @@ mod tests {
     }
 
     #[test]
-    fn bootstraps_from_craft_status_raw_activity() {
+    fn bootstraps_from_snipe_status_raw_activity() {
         let text = r#"{"covers_from": "2026-10-24T16:00:00Z", "fetched_at": "2026-10-31T11:00:00Z", "full_at": "2026-10-31T10:00:00Z",
             "commits": {}, "issues_opened": {"5": "2026-10-30T00:00:00Z"},
             "prs_opened": {"1": "2026-10-25T00:00:00Z", "2": "2026-10-26T00:00:00Z"},

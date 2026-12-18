@@ -63,7 +63,7 @@ mod tests {
 
     #[test]
     fn threads_writing_one_file_do_not_collide() {
-        let dir = std::env::temp_dir().join(format!("craft-atomic-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipe-atomic-{}", std::process::id()));
         let path = dir.join("budget.json");
         let writers: Vec<_> = (0..8)
             .map(|i| {

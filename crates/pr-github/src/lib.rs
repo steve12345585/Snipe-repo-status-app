@@ -1,5 +1,5 @@
 //! Fetches open PRs and who has standing in a repo, and applies it to a
-//! [`RepoData`]. Token lookup and error types are craft-github's, so the two pollers
+//! [`RepoData`]. Token lookup and error types are snipe-github's, so the two pollers
 //! read the same account the same way, and so is the PR ledger that says what's
 //! closed, merged and changed: whichever poller walked it last saves the other the
 //! quota. Hold the shared lease around all of this. Blocking I/O: callers run it
@@ -12,7 +12,7 @@
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
-use craft_core::{PrLedger, SharedCache};
+use snipe_core::{PrLedger, SharedCache};
 use pr_core::coderabbit::{actionable_count, is_coderabbit, parse_finding, truncate};
 use pr_core::{
     Check, Comment, DetailRef, FileChange, Finding, History, LinkedIssue, Pr, PrDetail,
@@ -22,7 +22,7 @@ use reqwest::blocking::Client;
 use reqwest::header::{HeaderMap, ACCEPT, AUTHORIZATION, USER_AGENT};
 use serde_json::{json, Value};
 
-pub use craft_github::{resolve_token, Error, Result, Token};
+pub use snipe_github::{resolve_token, Error, Result, Token};
 
 const API: &str = "https://api.github.com";
 /// After each GraphQL request, wait this many times as long as it took. GitHub
@@ -53,7 +53,7 @@ pub struct GitHub {
     http: Client,
     token: String,
     /// The status poller's client, for what the two share.
-    craft: craft_github::GitHub,
+    gh: snipe_github::GitHub,
     shared: SharedCache,
 }
 
@@ -84,18 +84,18 @@ impl GitHub {
             .timeout(Duration::from_secs(60))
             .connect_timeout(Duration::from_secs(10))
             .build()?;
-        let craft = craft_github::GitHub::new(token.clone())?.with_pacing(GRAPHQL_PACING);
+        let gh = snipe_github::GitHub::new(token.clone())?.with_pacing(GRAPHQL_PACING);
         Ok(GitHub {
             http,
             token,
-            craft,
+            gh,
             shared,
         })
     }
 
     fn headers(&self) -> HeaderMap {
         let mut h = HeaderMap::new();
-        h.insert(USER_AGENT, "craft-pr-review".parse().unwrap());
+        h.insert(USER_AGENT, "snipe-pr-review".parse().unwrap());
         h.insert(ACCEPT, "application/vnd.github+json".parse().unwrap());
         if let Ok(v) = format!("Bearer {}", self.token).parse() {
             h.insert(AUTHORIZATION, v);
@@ -304,7 +304,7 @@ impl GitHub {
     ) -> Result<bool> {
         let since = now - chrono::Duration::days(LEDGER_COLD_DAYS);
         // Covering a longer span than asked is fine: never ask it to narrow.
-        let sync = self.craft.sync_ledger(repo, since, now, &self.shared)?;
+        let sync = self.gh.sync_ledger(repo, since, now, &self.shared)?;
         spends.push(Spend {
             cost: sync.cost,
             remaining: sync.remaining,
@@ -317,7 +317,7 @@ impl GitHub {
     /// by either poller stopped.
     pub fn history(&self, repo: &str, d: &mut RepoData) -> Result<Vec<Spend>> {
         let sync = self
-            .craft
+            .gh
             .backfill_ledger(repo, HISTORY_PAGES_PER_JOB, &self.shared)?;
         apply_ledger(&sync.ledger, d);
         Ok(vec![Spend {
@@ -939,7 +939,7 @@ mod tests {
     #[test]
     fn the_ledger_drops_closed_prs_and_says_whether_to_list() {
         let t = |s: &str| s.parse::<Time>().unwrap();
-        let entry = |state: &str, at: &str, who: &str| craft_core::LedgerPr {
+        let entry = |state: &str, at: &str, who: &str| snipe_core::LedgerPr {
             state: state.into(),
             updated_at: Some(t(at)),
             author: Some(who.into()),

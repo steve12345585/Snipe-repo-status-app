@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use craft_core::{category_of, needs_info, RepoCategory, UrgentIssue};
+use snipe_core::{category_of, needs_info, RepoCategory, UrgentIssue};
 use serde::{Deserialize, Serialize};
 
 use crate::assess::{assess, author_info, landed_counts, Assessment, AuthorInfo};
@@ -742,10 +742,10 @@ mod tests {
     #[test]
     fn overview_says_what_each_repo_is_listed_or_not() {
         let (mut s, _) = store();
-        s.repo_mut("storytold/craft-fonts");
+        s.repo_mut("steve12345585/snipe-fonts");
         let repos = vec![
-            "storytold/craft-fonts".to_string(),
-            "storytold/craft-libs".to_string(),
+            "steve12345585/snipe-fonts".to_string(),
+            "steve12345585/snipe-libs".to_string(),
             "someone/else".to_string(),
         ];
         let rows = overview(&s, &repos, &Config::default(), &StatusFacts::default());

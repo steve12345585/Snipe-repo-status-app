@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{mpsc, Mutex};
 
-use craft_core::Snapshot;
+use snipe_core::Snapshot;
 use poller::{ClaudeRequest, Status, Wake};
 use pr_core::views::{self, IssueRow, PrFull, PrRow, RepoRow, RepoView};
 use pr_core::{Config, DetailRef, StatusFacts, Store};
@@ -29,7 +29,7 @@ pub struct PrReview {
     dir: PathBuf,
     claude_dir: PathBuf,
     /// Shared with the status poller: the PR ledgers, GitHub lease and budget.
-    shared_cache: craft_core::SharedCache,
+    shared_cache: snipe_core::SharedCache,
     forced_lists: Mutex<Vec<String>>,
     forced_details: Mutex<Vec<DetailRef>>,
     claude_requests: Mutex<VecDeque<ClaudeRequest>>,
@@ -46,15 +46,15 @@ pub struct Threads {
 }
 
 /// Loads the PR cache, for repos `config` lists.
-pub fn init(config: &craft_core::Config, snapshot: &Snapshot) -> (PrReview, Threads) {
+pub fn init(config: &snipe_core::Config, snapshot: &Snapshot) -> (PrReview, Threads) {
     let pr_config = Config::load().unwrap_or_else(|e| {
         eprintln!("Could not read [pr_review] in the config ({e}); using defaults");
         Config::default()
     });
-    let dir = Store::default_dir().unwrap_or_else(|_| std::env::temp_dir().join("craft-pr-review"));
+    let dir = Store::default_dir().unwrap_or_else(|_| std::env::temp_dir().join("snipe-pr-review"));
     let mut store = Store::load(&dir);
-    let shared_cache = craft_core::SharedCache::default_location()
-        .unwrap_or_else(|_| craft_core::SharedCache::at(dir.join("shared")));
+    let shared_cache = snipe_core::SharedCache::default_location()
+        .unwrap_or_else(|_| snipe_core::SharedCache::at(dir.join("shared")));
     store.hydrate(&shared_cache, &pr_config.watched(&config.repos));
     let (fetch_tx, fetch) = mpsc::channel();
     let (claude_tx, claude) = mpsc::channel();

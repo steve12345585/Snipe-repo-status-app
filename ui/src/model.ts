@@ -2,7 +2,7 @@
 // `node --test` can exercise them (see model.test.ts).
 
 // ───────────────────────────── data ─────────────────────────────
-// What the Rust poller sends: mirrors crates/craft-core/src/model.rs.
+// What the Rust poller sends: mirrors crates/snipe-core/src/model.rs.
 // Timestamps are RFC 3339 strings.
 
 export type Time = string;
@@ -104,7 +104,7 @@ export interface TokenStatus {
   rejected: boolean;
 }
 
-/** Window settings and facts from `get_meta` in crates/craft-status-app/src/lib.rs. */
+/** Window settings and facts from `get_meta` in crates/snipe-status-app/src/lib.rs. */
 export interface Meta {
   config_path?: string;
   cache_path?: string;
@@ -132,7 +132,7 @@ export interface ActivityWindow {
  * The activity windows the dropdown offers, shortest first, then since each
  * repo's latest release (so a different span per repo; repos without a release
  * have no data), then all time. The ids match `WINDOWS`, `SINCE_RELEASE` and
- * `ALL_TIME` in crates/craft-core/src/model.rs; every poll fetches all of them.
+ * `ALL_TIME` in crates/snipe-core/src/model.rs; every poll fetches all of them.
  */
 export const WINDOWS: readonly ActivityWindow[] = [
   { id: '10m', label: 'Last 10 min', span: 'in the last 10 minutes' },
@@ -353,7 +353,7 @@ export function dropIndex(mids: readonly number[], y: number): number {
 // ───────────────────────────── ownership ─────────────────────────────
 
 /** GitHub owners whose repos are our own apps; anything else is third party. */
-export const FIRST_PARTY_OWNERS: readonly string[] = ['storytold'];
+export const FIRST_PARTY_OWNERS: readonly string[] = ['steve12345585'];
 
 /** `owner/name` belongs to someone outside FIRST_PARTY_OWNERS. */
 export function isThirdParty(repo: string): boolean {
@@ -427,7 +427,7 @@ export function tokenStatus(token: TokenStatus | null | undefined): { text: stri
   if (!token.source) {
     return {
       text: 'No GitHub token',
-      title: "GitHub's GraphQL API needs a token: set CRAFT_STATUS_GITHUB_TOKEN (launchctl setenv), github_token in the config, or run `gh auth login`",
+      title: "GitHub's GraphQL API needs a token: set SNIPE_STATUS_GITHUB_TOKEN (launchctl setenv), github_token in the config, or run `gh auth login`",
       bad: true,
     };
   }

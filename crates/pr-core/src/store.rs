@@ -1,11 +1,11 @@
 //! What's kept between runs: one JSON file per repo in
-//! `~/Library/Caches/craft-pr-review/repos/`. Corrupt or missing files are empty.
-//! Who landed what lives in the cache shared with the status poller (`craft_core::shared`).
+//! `~/Library/Caches/snipe-pr-review/repos/`. Corrupt or missing files are empty.
+//! Who landed what lives in the cache shared with the status poller (`snipe_core::shared`).
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use craft_core::{Error, Result};
+use snipe_core::{Error, Result};
 
 use crate::model::{Pr, RepoData};
 use crate::overlap::{local_groups, merged_groups};
@@ -20,7 +20,7 @@ impl Store {
         let base = dirs::cache_dir()
             .or_else(|| dirs::home_dir().map(|h| h.join(".cache")))
             .ok_or(Error::NoHome)?;
-        Ok(base.join("craft-pr-review"))
+        Ok(base.join("snipe-pr-review"))
     }
 
     /// Everything kept under `dir`.
@@ -47,7 +47,7 @@ impl Store {
     }
 
     /// Fills in who landed what from the ledgers shared with the status poller.
-    pub fn hydrate(&mut self, shared: &craft_core::SharedCache, repos: &[String]) {
+    pub fn hydrate(&mut self, shared: &snipe_core::SharedCache, repos: &[String]) {
         for repo in repos {
             let ledger = shared.load_ledger(repo);
             self.repo_mut(repo).history = crate::model::History {
@@ -70,7 +70,7 @@ impl Store {
 
     pub fn save(&self, repo: &str) -> Result<()> {
         match self.repos.get(repo) {
-            Some(data) => craft_core::atomic_write(&self.path(repo), &serde_json::to_string(data)?),
+            Some(data) => snipe_core::atomic_write(&self.path(repo), &serde_json::to_string(data)?),
             None => Ok(()),
         }
     }
@@ -163,14 +163,14 @@ mod tests {
     #[test]
     fn history_is_read_from_the_shared_ledger() {
         let dir = std::env::temp_dir().join(format!("pr-store-h-{}", std::process::id()));
-        let shared = craft_core::SharedCache::at(dir.join("shared"));
-        let mut l = craft_core::PrLedger {
+        let shared = snipe_core::SharedCache::at(dir.join("shared"));
+        let mut l = snipe_core::PrLedger {
             backfill_complete: true,
             ..Default::default()
         };
         l.record(
             1,
-            craft_core::LedgerPr {
+            snipe_core::LedgerPr {
                 state: "MERGED".into(),
                 author: Some("ann".into()),
                 ..Default::default()

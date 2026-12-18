@@ -445,12 +445,12 @@ mod tests {
     fn sync_repos_renews_categories_from_older_caches() {
         let mut s = Snapshot::default();
         s.repos.push(RepoEntry {
-            repo: "storytold/craft-fonts".into(),
+            repo: "steve12345585/snipe-fonts".into(),
             ..Default::default()
         });
         s.sync_repos(&[
-            "storytold/craft-fonts".into(),
-            "storytold/craft-libs".into(),
+            "steve12345585/snipe-fonts".into(),
+            "steve12345585/snipe-libs".into(),
         ]);
         assert_eq!(s.repos[0].category, RepoCategory::Assets);
         assert_eq!(s.repos[1].category, RepoCategory::Library);

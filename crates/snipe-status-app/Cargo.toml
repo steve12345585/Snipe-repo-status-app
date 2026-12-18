@@ -1,20 +1,20 @@
 [package]
-name = "craft-status-app"
-description = "Tray dashboard for the storytold *craft repositories: downloads, PR review and urgent issues"
+name = "snipe-status-app"
+description = "Tray dashboard for the steve12345585 *snipe repositories: downloads, PR review and urgent issues"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "craft_status_app_lib"
+name = "snipe_status_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-craft-core.workspace = true
-craft-github.workspace = true
+snipe-core.workspace = true
+snipe-github.workspace = true
 pr-core.workspace = true
 pr-github.workspace = true
 pr-claude.workspace = true

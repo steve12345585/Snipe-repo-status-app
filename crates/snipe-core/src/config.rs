@@ -1,5 +1,5 @@
-//! `~/.craft_status_config.toml` (created from a commented template on first
-//! launch) and `~/.craft_status_state.toml` (remembered window geometry).
+//! `~/.snipe_status_config.toml` (created from a commented template on first
+//! launch) and `~/.snipe_status_state.toml` (remembered window geometry).
 
 use std::path::{Path, PathBuf};
 
@@ -7,9 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::{atomic_write, Error, Result};
 
-const CONFIG_FILE_NAME: &str = ".craft_status_config.toml";
-const STATE_FILE_NAME: &str = ".craft_status_state.toml";
-pub const TEMPLATE: &str = include_str!("../../../craft_status_config.template.toml");
+const CONFIG_FILE_NAME: &str = ".snipe_status_config.toml";
+const STATE_FILE_NAME: &str = ".snipe_status_state.toml";
+pub const TEMPLATE: &str = include_str!("../../../snipe_status_config.template.toml");
 
 /// What a repository is, shown beside it in both apps' tables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -27,34 +27,34 @@ pub enum RepoCategory {
 
 /// The repos watched by default, in the template's order, and what each one is.
 pub const DEFAULT_REPOS: &[(&str, RepoCategory)] = &[
-    ("storytold/photocraft", RepoCategory::App),
-    ("storytold/lightcraft", RepoCategory::App),
-    ("storytold/filmcraft", RepoCategory::App),
-    ("storytold/designcraft", RepoCategory::App),
-    ("storytold/vectorcraft", RepoCategory::App),
-    ("storytold/pdfcraft", RepoCategory::App),
-    ("storytold/effectcraft", RepoCategory::App),
-    ("storytold/wordcraft", RepoCategory::App),
-    ("storytold/deckcraft", RepoCategory::App),
-    ("storytold/gridcraft", RepoCategory::App),
-    ("storytold/cadcraft", RepoCategory::App),
-    ("storytold/soundcraft", RepoCategory::App),
-    ("storytold/figcraft", RepoCategory::App),
-    ("storytold/texturecraft", RepoCategory::App),
-    ("storytold/materialcraft", RepoCategory::App),
-    ("storytold/craft-launcher", RepoCategory::App),
-    ("storytold/craft-anything", RepoCategory::App),
+    ("steve12345585/SnipePhoto", RepoCategory::App),
+    ("steve12345585/SnipeLight", RepoCategory::App),
+    ("steve12345585/SnipeFilm", RepoCategory::App),
+    ("steve12345585/SnipeDesign", RepoCategory::App),
+    ("steve12345585/SnipeVector", RepoCategory::App),
+    ("steve12345585/SnipePDF", RepoCategory::App),
+    ("steve12345585/snipefx", RepoCategory::App),
+    ("steve12345585/SnipePad", RepoCategory::App),
+    ("steve12345585/SnipeDeck", RepoCategory::App),
+    ("steve12345585/SnipeGrid", RepoCategory::App),
+    ("steve12345585/snipecad", RepoCategory::App),
+    ("steve12345585/Snipesound", RepoCategory::App),
+    ("steve12345585/SnipeFig", RepoCategory::App),
+    ("steve12345585/SnipeTexture", RepoCategory::App),
+    ("steve12345585/SnipeMaterial", RepoCategory::App),
+    ("steve12345585/SnipeHub", RepoCategory::App),
+    ("steve12345585/snipe-anything", RepoCategory::App),
     ("tangency-labs/solidcraft", RepoCategory::App),
-    ("storytold/craft-libs", RepoCategory::Library),
-    ("storytold/craft-i18n", RepoCategory::Library),
-    ("storytold/craft-ai-integrations", RepoCategory::Library),
-    ("storytold/indd-utils", RepoCategory::Library),
-    ("storytold/craft-fonts", RepoCategory::Assets),
-    ("storytold/photocraft-corpus", RepoCategory::Assets),
-    ("storytold/craft-launcher-assets", RepoCategory::Assets),
-    ("storytold/craft-common-actions", RepoCategory::Ci),
-    ("storytold/craft-contrib", RepoCategory::Tooling),
-    ("storytold/craft-skills", RepoCategory::Tooling),
+    ("steve12345585/snipe-libs", RepoCategory::Library),
+    ("steve12345585/Snipe-i18n", RepoCategory::Library),
+    ("steve12345585/snipe-ai-integrations", RepoCategory::Library),
+    ("steve12345585/snipe-indd-utils", RepoCategory::Library),
+    ("steve12345585/snipe-fonts", RepoCategory::Assets),
+    ("steve12345585/SnipePhoto-corpus", RepoCategory::Assets),
+    ("steve12345585/SnipeHub-assets", RepoCategory::Assets),
+    ("steve12345585/snipe-common-actions", RepoCategory::Ci),
+    ("steve12345585/snipe-contrib", RepoCategory::Tooling),
+    ("steve12345585/snipe-skills", RepoCategory::Tooling),
 ];
 
 /// What `repo` (`owner/name`, any case) is; [`RepoCategory::Other`] if unknown.
@@ -72,7 +72,7 @@ pub struct Config {
     pub repos: Vec<String>,
     pub poll_minutes: f64,
     pub stale_minutes: f64,
-    /// Optional, used only when `CRAFT_STATUS_GITHUB_TOKEN`, `GITHUB_TOKEN`
+    /// Optional, used only when `SNIPE_STATUS_GITHUB_TOKEN`, `GITHUB_TOKEN`
     /// and `GH_TOKEN` are unset; otherwise `gh auth token`.
     pub github_token: String,
     pub window: WindowConfig,
@@ -269,7 +269,7 @@ impl WindowState {
 
     pub fn save(&self) -> Result<()> {
         let text = format!(
-            "# Remembered by Craft Status (window position and size). Safe to delete.\n{}",
+            "# Remembered by Snipe Status (window position and size). Safe to delete.\n{}",
             toml::to_string(&StateFile {
                 window: Some(*self)
             })
@@ -309,7 +309,7 @@ mod tests {
     fn categories_ignore_case_and_unknown_repos_are_other() {
         assert_eq!(category_of("Storytold/Craft-Fonts"), RepoCategory::Assets);
         assert_eq!(
-            category_of("storytold/craft-common-actions"),
+            category_of("steve12345585/snipe-common-actions"),
             RepoCategory::Ci
         );
         assert_eq!(category_of("someone/else"), RepoCategory::Other);
@@ -323,11 +323,11 @@ mod tests {
     #[test]
     fn repos_are_normalized_and_deduped() {
         let c = Config::parse(
-            r#"repos = ["https://github.com/storytold/photocraft", "storytold/photocraft.git",
+            r#"repos = ["https://github.com/steve12345585/SnipePhoto", "steve12345585/SnipePhoto.git",
                         "github.com/a/b/pulls", "nonsense", "x/y z"]"#,
         )
         .unwrap();
-        assert_eq!(c.repos, vec!["storytold/photocraft", "a/b"]);
+        assert_eq!(c.repos, vec!["steve12345585/SnipePhoto", "a/b"]);
     }
 
     #[test]

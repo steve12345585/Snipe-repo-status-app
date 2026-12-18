@@ -23,7 +23,7 @@ use std::process::Command;
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
-use craft_core::{
+use snipe_core::{
     rank_issues, summarize_releases, Activity, Asset, BuildLag, IssueInput, LagBasis, LedgerPr,
     PrLedger, Release, RepoStats, SharedCache, ALL_TIME, SINCE_RELEASE, WINDOWS,
 };
@@ -58,7 +58,7 @@ const LEDGER_MAX_AGE_SECS: i64 = 5 * 60;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("no GitHub token: set CRAFT_STATUS_GITHUB_TOKEN or GITHUB_TOKEN, set github_token in ~/.craft_status_config.toml, or run `gh auth login`")]
+    #[error("no GitHub token: set SNIPE_STATUS_GITHUB_TOKEN or GITHUB_TOKEN, set github_token in ~/.snipe_status_config.toml, or run `gh auth login`")]
     NoToken,
     #[error("GitHub rejected the token (401): it may have expired or been revoked")]
     Unauthorized,
@@ -78,7 +78,7 @@ pub enum Error {
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Environment variables checked for a token, in order, before the config.
-pub const TOKEN_VARS: [&str; 3] = ["CRAFT_STATUS_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"];
+pub const TOKEN_VARS: [&str; 3] = ["SNIPE_STATUS_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"];
 
 /// A GitHub token and where it came from (`$GITHUB_TOKEN`, `config`, `gh CLI`…).
 pub struct Token {
@@ -114,7 +114,7 @@ pub fn resolve_token(configured: &str) -> Result<Token> {
 
 /// The first non-blank of [`TOKEN_VARS`] (looked up with `env`), else `configured`.
 fn env_or_config_token(configured: &str, env: impl Fn(&str) -> Option<String>) -> Option<Token> {
-    const SOURCES: [&str; 3] = ["$CRAFT_STATUS_GITHUB_TOKEN", "$GITHUB_TOKEN", "$GH_TOKEN"];
+    const SOURCES: [&str; 3] = ["$SNIPE_STATUS_GITHUB_TOKEN", "$GITHUB_TOKEN", "$GH_TOKEN"];
     TOKEN_VARS
         .iter()
         .zip(SOURCES)
@@ -169,7 +169,7 @@ impl GitHub {
 
     fn headers(&self) -> HeaderMap {
         let mut h = HeaderMap::new();
-        h.insert(USER_AGENT, "craft-status".parse().unwrap());
+        h.insert(USER_AGENT, "snipe-status".parse().unwrap());
         h.insert(ACCEPT, "application/vnd.github+json".parse().unwrap());
         if let Ok(v) = format!("Bearer {}", self.token).parse() {
             h.insert(AUTHORIZATION, v);
@@ -558,7 +558,7 @@ impl GitHub {
 
 /// The repo's ledger, bootstrapped from this app's cache if it has none yet.
 fn load_ledger(shared: &SharedCache, repo: &str) -> PrLedger {
-    let cache = craft_core::Cache::default_location().ok();
+    let cache = snipe_core::Cache::default_location().ok();
     shared.load_or_seed_ledger(repo, cache.as_ref().map(|c| c.dir()))
 }
 
@@ -797,8 +797,8 @@ impl RawActivity {
             .unwrap_or_default()
     }
 
-    pub fn save(&self, dir: &Path, repo: &str) -> craft_core::Result<()> {
-        craft_core::atomic_write(&Self::path(dir, repo), &serde_json::to_string(self)?)
+    pub fn save(&self, dir: &Path, repo: &str) -> snipe_core::Result<()> {
+        snipe_core::atomic_write(&Self::path(dir, repo), &serde_json::to_string(self)?)
     }
 
     /// Where the next fetch for activity since `since` starts, and whether it
@@ -1131,19 +1131,19 @@ mod tests {
         };
         let both = env(&[
             ("GITHUB_TOKEN", "generic"),
-            ("CRAFT_STATUS_GITHUB_TOKEN", " mine "),
+            ("SNIPE_STATUS_GITHUB_TOKEN", " mine "),
         ]);
         let got = |t: Option<Token>| t.map(|t| (t.value, t.source));
         assert_eq!(
             got(env_or_config_token("cfg", both)),
-            Some(("mine".into(), "$CRAFT_STATUS_GITHUB_TOKEN"))
+            Some(("mine".into(), "$SNIPE_STATUS_GITHUB_TOKEN"))
         );
         let generic = env(&[("GH_TOKEN", "gh"), ("GITHUB_TOKEN", "generic")]);
         assert_eq!(
             got(env_or_config_token("cfg", generic)),
             Some(("generic".into(), "$GITHUB_TOKEN"))
         );
-        let blank = env(&[("CRAFT_STATUS_GITHUB_TOKEN", "  ")]);
+        let blank = env(&[("SNIPE_STATUS_GITHUB_TOKEN", "  ")]);
         assert_eq!(
             got(env_or_config_token(" cfg\n", blank)),
             Some(("cfg".into(), "config"))
@@ -1379,7 +1379,7 @@ mod tests {
         raw.prune(week_ago);
         assert_eq!(raw.issues_opened.len(), 1);
         assert!(raw.commits.is_empty());
-        let dir = std::env::temp_dir().join(format!("craft-raw-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipe-raw-{}", std::process::id()));
         raw.save(&dir, "o/r").unwrap();
         assert_eq!(RawActivity::load(&dir, "o/r"), raw);
         assert_eq!(RawActivity::load(&dir, "o/missing"), RawActivity::default());

@@ -1,10 +1,10 @@
 //! What the status poller already knows that's useful to the PR poller: app icons,
 //! open-PR counts to show before the first PR list, and whether it has spotted a PR
-//! newer than that list. What the two fetch in common is in `craft_core::shared`.
+//! newer than that list. What the two fetch in common is in `snipe_core::shared`.
 
 use std::collections::BTreeMap;
 
-use craft_core::{Snapshot, UrgentIssue};
+use snipe_core::{Snapshot, UrgentIssue};
 use serde::Serialize;
 
 use crate::model::Time;

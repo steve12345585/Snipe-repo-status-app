@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    craft_status_app_lib::run()
+    snipe_status_app_lib::run()
 }

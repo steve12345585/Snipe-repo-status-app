@@ -1,8 +1,8 @@
-//! The `[pr_review]` section of `~/.craft_status_config.toml`: settings for the PR
+//! The `[pr_review]` section of `~/.snipe_status_config.toml`: settings for the PR
 //! tab. The repo list and GitHub token are the file's top-level ones.
 
-use craft_core::config::normalize_repo;
-use craft_core::{Error, Result};
+use snipe_core::config::normalize_repo;
+use snipe_core::{Error, Result};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -38,7 +38,7 @@ pub struct ClaudeConfig {
 impl Default for Config {
     fn default() -> Self {
         Config {
-            first_party_owners: vec!["storytold".into()],
+            first_party_owners: vec!["steve12345585".into()],
             exclude_repos: vec![],
             poll_minutes: 30.0,
             full_list_hours: 4.0,
@@ -104,7 +104,7 @@ impl Config {
 
     /// The section as it is on disk; defaults if there's no file yet.
     pub fn load() -> Result<Config> {
-        let path = craft_core::Config::path()?;
+        let path = snipe_core::Config::path()?;
         match std::fs::read_to_string(&path) {
             Ok(text) => Self::parse(&text),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Config::default()),
@@ -160,7 +160,7 @@ mod tests {
     #[test]
     fn template_parses_to_defaults() {
         assert_eq!(
-            Config::parse(craft_core::config::TEMPLATE).unwrap(),
+            Config::parse(snipe_core::config::TEMPLATE).unwrap(),
             Config::default()
         );
     }
@@ -177,19 +177,19 @@ mod tests {
 
     #[test]
     fn third_party_and_excluded_repos_are_left_out() {
-        let c = section(r#"exclude_repos = ["https://github.com/storytold/craft-libs"]"#);
+        let c = section(r#"exclude_repos = ["https://github.com/steve12345585/snipe-libs"]"#);
         let shared = [
-            "storytold/photocraft",
-            "storytold/craft-libs",
+            "steve12345585/SnipePhoto",
+            "steve12345585/snipe-libs",
             "tangency-labs/solidcraft",
         ]
         .map(String::from);
-        assert_eq!(c.watched(&shared), vec!["storytold/photocraft"]);
+        assert_eq!(c.watched(&shared), vec!["steve12345585/SnipePhoto"]);
     }
 
     #[test]
     fn third_party_repos_in_the_default_list_are_not_reviewed() {
-        let shared = craft_core::Config::default().repos;
+        let shared = snipe_core::Config::default().repos;
         let watched = Config::default().watched(&shared);
         assert!(shared.iter().any(|r| r == "tangency-labs/solidcraft"));
         assert!(!watched.iter().any(|r| r == "tangency-labs/solidcraft"));

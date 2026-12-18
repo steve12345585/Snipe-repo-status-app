@@ -11,12 +11,12 @@ pub struct Cache {
 }
 
 impl Cache {
-    /// `~/Library/Caches/craft-status/snapshot.json` (or the platform equivalent).
+    /// `~/Library/Caches/snipe-status/snapshot.json` (or the platform equivalent).
     pub fn default_location() -> Result<Cache> {
         let dir = dirs::cache_dir()
             .or_else(|| dirs::home_dir().map(|h| h.join(".cache")))
             .ok_or(Error::NoHome)?;
-        Ok(Cache::at(dir.join("craft-status").join("snapshot.json")))
+        Ok(Cache::at(dir.join("snipe-status").join("snapshot.json")))
     }
 
     pub fn at(path: PathBuf) -> Cache {
@@ -50,7 +50,7 @@ mod tests {
 
     #[test]
     fn round_trip_and_corrupt_fallback() {
-        let dir = std::env::temp_dir().join(format!("craft-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipe-cache-{}", std::process::id()));
         let cache = Cache::at(dir.join("s.json"));
         assert!(cache.load().is_none());
         let mut s = Snapshot {

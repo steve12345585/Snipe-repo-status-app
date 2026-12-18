@@ -1,24 +1,24 @@
-Craft Repo Status App
+Snipe Repo Status App
 =====================
 
-Find out the status of the craft apps: a tray dashboard ("Craft Status") that
-polls the storytold `*craft` repositories on GitHub, keeps a cache, and shows
+Find out the status of the Snipe apps: a tray dashboard ("Snipe Status") that
+polls the steve12345585 `Snipe*` repositories on GitHub, keeps a cache, and shows
 downloads, what to fix first, and how close each open PR is to landing, with
 CodeRabbit's findings and Claude's summaries. Everything runs locally: no server.
 
-![Craft Status: the repos table](docs/screenshot.png)
+![Snipe Status: the repos table](docs/screenshot.png)
 
 - **Rust workspace**
-  - `craft-core`: the model, release/download accounting, the urgency
+  - `snipe-core`: the model, release/download accounting, the urgency
     heuristic, config, cache and window state. No network or UI dependencies,
     and it is unit-tested.
-  - `craft-github`: the GitHub GraphQL/REST fetcher, plus a `craft-fetch` CLI
+  - `snipe-github`: the GitHub GraphQL/REST fetcher, plus a `snipe-fetch` CLI
     that prints a table, for debugging.
   - `pr-core`: the PR model, CodeRabbit parser, landing heuristics, overlap
     detection, fetch schedule and PR cache. No network either.
   - `pr-github`: the PR fetcher, plus a `pr-fetch` CLI for debugging.
   - `pr-claude`: the Claude Code CLI call, prompts and spending ledger.
-  - `craft-status-app`: the Tauri 2 shell (poll threads, tray, global
+  - `snipe-status-app`: the Tauri 2 shell (poll threads, tray, global
     shortcut, window).
 - **TypeScript, HTML and CSS** in `ui/`, with no framework or bundler. `tsc`
   compiles `ui/src/` to `ui/build/`, which `index.html` loads; the app's
@@ -43,7 +43,7 @@ show. The choice is remembered.
 
 The default list covers the apps and also libraries, assets, CI and tooling repos.
 The **Type** column says which is which (`DEFAULT_REPOS` in
-`crates/craft-core/src/config.rs`); any repo not named there shows `—`.
+`crates/snipe-core/src/config.rs`); any repo not named there shows `—`.
 
 Every column sorts. Click a header; click it again to reverse the order. Repos
 with no data always sort last. Or drag rows into your own order (say, by
@@ -95,7 +95,7 @@ sort by a column again.
 
 ### How issues are scored
 
-The score is deterministic and simple to read (`crates/craft-core/src/urgency.rs`):
+The score is deterministic and simple to read (`crates/snipe-core/src/urgency.rs`):
 
 | Signal | Points |
 | --- | --- |
@@ -210,7 +210,7 @@ mergeability.
 - **Authors**: *core* has write access or better, or is in the repo's
   `contributors/people.toml`. Contributors may add their own entry there, so set
   `people_toml_is_core = false` for a stricter list. *Frequent* has more than 30 PRs
-  merged across the craft apps, counted from merge history. *New* is GitHub's
+  merged across the Snipe apps, counted from merge history. *New* is GitHub's
   first-time contributor.
 
 ### Claude
@@ -239,7 +239,7 @@ so work is split into tiers:
    pass over everything takes a couple of hours, and after that only changed PRs
    are refetched. The footer counts what's left.
 
-The PR cache is `~/Library/Caches/craft-pr-review/`. Fetching stops for the budget at
+The PR cache is `~/Library/Caches/snipe-pr-review/`. Fetching stops for the budget at
 `max_points_per_hour` (2500), and everything pauses below `budget_floor` (1000), well
 above the 150 where the Downloads tab's polling pauses itself.
 
@@ -266,7 +266,7 @@ above the 150 where the Downloads tab's polling pauses itself.
   within about 15 s.
 - `⌘R` or the ⟳ button makes every repo due at once; they are still fetched
   one at a time, stalest first, and a rate-limit pause still holds.
-- Two caches in `~/Library/Caches/craft-status/` survive restarts:
+- Two caches in `~/Library/Caches/snipe-status/` survive restarts:
   - `raw/<owner>@<repo>.json`: each repo's commit authors and issues from the
     last week (or since the latest build). Each poll fetches only what's new
     since the previous one, and refetches from scratch every six hours to drop
@@ -274,7 +274,7 @@ above the 150 where the Downloads tab's polling pauses itself.
   - `snapshot.json`: what the window shows, saved after each repo. On launch
     the window shows it at once, marked `STALE` if it's old. Repos whose
     data is still fresh aren't refetched at launch.
-- A third cache, `~/Library/Caches/craft-github-cache/`, is shared by this
+- A third cache, `~/Library/Caches/snipe-github-cache/`, is shared by this
   polling and the PR tab's. Everything in it can be deleted.
   - `prs/<owner>@<repo>.json`: a ledger of each repo's PRs, which is where the
     Downloads tab's PR counts come from. One walk, most recently updated first,
@@ -287,7 +287,7 @@ above the 150 where the Downloads tab's polling pauses itself.
     if the app dies.
   - `budget.json`: the last rate-limit reading and any backoff. When GitHub
     rate-limits either poller, both pause.
-- The GitHub token comes from the first of `$CRAFT_STATUS_GITHUB_TOKEN`,
+- The GitHub token comes from the first of `$SNIPE_STATUS_GITHUB_TOKEN`,
   `$GITHUB_TOKEN` and `$GH_TOKEN` that is set, then from `github_token` in the
   config, then from `gh auth token`. The app is started by launchd, not a
   shell, so it sees variables set with `launchctl setenv` (then relaunch it),
@@ -302,13 +302,13 @@ The app behaves like the Todo app:
   Refresh Now, Always on Top, Edit Config… and Quit.
 - `⌘⇧G` shows or hides the window from anywhere.
 - The window is chrome-less and semi-transparent, and it appears on every
-  Space. It remembers its position and size in `~/.craft_status_state.toml`.
+  Space. It remembers its position and size in `~/.snipe_status_state.toml`.
 - `Esc` hides the window (on the PRs tab, once it's back at the top).
 
-## Configuration: `~/.craft_status_config.toml`
+## Configuration: `~/.snipe_status_config.toml`
 
 The app creates this file from
-[`craft_status_config.template.toml`](craft_status_config.template.toml) the
+[`snipe_status_config.template.toml`](snipe_status_config.template.toml) the
 first time it launches. It re-reads the file before each poll, so edits to the
 repo list or the intervals take effect without a restart. `[table_headings]` sets each
 tab's main table to `"horizontal"` or `"vertical"` column headings independently: `downloads`
@@ -330,7 +330,7 @@ Prerequisites:
 - Claude Code, for the PR tab's Claude features
 
 ```sh
-make install    # release .app → /Applications/Craft Status.app, start at login, launch
+make install    # release .app → /Applications/Snipe Status.app, start at login, launch
 make uninstall  # quit, remove the app and the login item (keeps config + cache)
 make run        # debug binary
 make test       # Rust + UI tests
@@ -341,5 +341,5 @@ make preview    # serve ui/ in a browser against both (no Tauri needed)
 ```
 
 To start the app at login, `make install` adds
-`~/Library/LaunchAgents/ai.storyteller.craft-status.plist`. Don't run a separate Craft
+`~/Library/LaunchAgents/com.snipebrowser.snipestatus.plist`. Don't run a separate Craft
 PR Review alongside it: both would write to the same PR cache and spend the same quota.

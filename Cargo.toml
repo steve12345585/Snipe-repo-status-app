@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/craft-core",
-    "crates/craft-github",
+    "crates/snipe-core",
+    "crates/snipe-github",
     "crates/pr-core",
     "crates/pr-github",
     "crates/pr-claude",
-    "crates/craft-status-app",
+    "crates/snipe-status-app",
 ]
 
 [workspace.package]
@@ -15,8 +15,8 @@ edition = "2021"
 license = "MIT"
 
 [workspace.dependencies]
-craft-core = { path = "crates/craft-core" }
-craft-github = { path = "crates/craft-github" }
+snipe-core = { path = "crates/snipe-core" }
+snipe-github = { path = "crates/snipe-github" }
 pr-core = { path = "crates/pr-core" }
 pr-github = { path = "crates/pr-github" }
 pr-claude = { path = "crates/pr-claude" }
